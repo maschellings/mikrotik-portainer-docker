@@ -43,19 +43,19 @@ jobs:
 
       - name: Smoke test
         run: |
-          docker run -d --privileged --name t -p 9000:9000 test-image:ci
+          docker run -d --privileged --name smoke -p 9000:9000 test-image:ci
           ok=
           for i in $(seq 1 90); do
             if curl -fsS http://127.0.0.1:9000/api/system/status > status.json 2>/dev/null; then ok=1; break; fi
             sleep 1
           done
-          docker logs t
+          docker logs smoke
           test -n "$ok"
-          docker exec t docker info --format '{{.Driver}}' | grep -qx fuse-overlayfs
-          docker exec t docker run --rm alpine:latest echo "inner container OK"
-          docker stop -t 90 t
-          docker logs t 2>&1 | tail -n 5
-          docker logs t 2>&1 | grep -q "\[init\] engine: stopped"
+          docker exec smoke docker info --format '{{.Driver}}' | grep -qx fuse-overlayfs
+          docker exec smoke docker run --rm alpine:latest echo "inner container OK"
+          docker stop -t 90 smoke
+          docker logs smoke 2>&1 | tail -n 5
+          docker logs smoke 2>&1 | grep -q "\[init\] engine: stopped"
           {
             echo "### Versions"
             echo '```'
