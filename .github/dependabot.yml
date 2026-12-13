@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # Proposes Portainer patch releases (2.45.x) as pull requests.
+  # Minor jumps (new LTS line) are done by hand after reading the notes.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: portainer/portainer-ce
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
