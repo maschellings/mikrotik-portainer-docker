@@ -61,7 +61,7 @@ jobs:
             echo '```'
             echo "Portainer: $(python3 -c 'import json;print(json.load(open("status.json"))["Version"])')"
             docker run --rm --entrypoint sh test-image:ci -c \
-              'echo "Alpine: $(cat /etc/alpine-release)"; dockerd --version; containerd --version; fuse-overlayfs --version | head -n 1'
+              'echo "Alpine: $(cat /etc/alpine-release)"; dockerd --version; containerd --version; cat /usr/share/runc-build-source; fuse-overlayfs --version | head -n 1'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 

@@ -40,9 +40,19 @@ With `/var/lib/docker` mounted, the inner containers and their volumes survive a
 
 The inner Docker uses `fuse-overlayfs` and rotates container logs (3 files of 10 MB).
 
+## runc without libpathrs
+
+RouterOS runs containers on an old kernel (Linux 5.6 on RouterOS 7.25). Since runc 1.5, the official and Alpine runc binaries use libpathrs, which calls `faccessat2` (Linux 5.8). On 5.6 it gets `ENOSYS`, retries without end and crashes with a stack overflow, so no inner container can start. crun, the other common runtime, fails too on RouterOS because the `io` cgroup controller is not available.
+
+The image therefore builds runc from the official source without the `libpathrs` build tag, so runc uses its pure Go implementation, which works on 5.6.
+
+- The build takes the latest release of the `RUNC_BRANCH` line (`1.6` today), release candidates excluded, so patch releases arrive with the weekly rebuild.
+- The exact version, commit, source and Go version are written to `/usr/share/runc-build-source` in the image and shown in the build summary.
+- Moving to a new line (1.7 and later) is a manual change of `RUNC_BRANCH` in a pull request. Test it on the router first: CI runs on a recent kernel and cannot catch a regression specific to 5.6.
+
 ## Updating Portainer
 
-- Patch releases: merge the Dependabot pull request, the image is rebuilt and pushed.
+- Patch releases: merge the Dependabot pull request, the image is rebuilt and pushed. Dependabot also follows the `golang` image used to build runc.
 - New LTS line: change the `FROM` tag in the `Dockerfile` after reading the release notes. Portainer migrates its database forward but cannot go back, so keep a copy of `/data` first.
 
 GitHub disables scheduled workflows after 60 days without activity in the repository. It sends an email beforehand; re-enable the workflow from the Actions tab.
