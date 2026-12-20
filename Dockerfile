@@ -45,7 +45,7 @@ RUN set -eu; \
     cat /out/runc-build-source
 
 # ---------------------------------------------------------------------
-FROM portainer/portainer-ce:2.45.5-alpine
+FROM portainer/portainer-ce:2.45.6-alpine
 
 # Security fixes for the Alpine base, then the Docker engine.
 RUN apk upgrade --no-cache \
